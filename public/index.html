@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sopranos GIFs</title>
 <meta name="description" content="A searchable bank of Sopranos GIFs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🍝</text></svg>">
 <style>
   :root {
     --bg: #14100d;
@@ -95,6 +96,7 @@
   }
   .card figure { margin: 0; }
   .empty {
+    column-span: all;
     text-align: center;
     color: var(--muted);
     padding: 4rem 1rem;
@@ -147,7 +149,7 @@
 </header>
 
 <div class="search-wrap">
-  <input id="search" type="search" placeholder="Search gabagool, Paulie, Tony&hellip;" autocomplete="off" autofocus>
+  <input id="search" type="search" placeholder="Search Tony, Paulie, Carmela&hellip;" autocomplete="off" autofocus>
 </div>
 <p id="count"></p>
 <div class="grid" id="grid"></div>
@@ -215,7 +217,7 @@ function doSearch() {
   const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return render(gifs);
   render(gifs.filter(g => {
-    const hay = (g.title + ' ' + g.author).toLowerCase();
+    const hay = (g.title + ' ' + g.author + ' ' + (g.tags || []).join(' ')).toLowerCase();
     return terms.every(t => hay.includes(t));
   }));
 }

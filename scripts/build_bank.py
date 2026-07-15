@@ -15,20 +15,21 @@ import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
-PAGES = [
-    "https://giphy.com/thesopranos",
-    "https://giphy.com/search/the-sopranos",
-    "https://giphy.com/search/sopranos",
-    "https://giphy.com/search/tony-soprano",
-    "https://giphy.com/search/paulie-walnuts",
-    "https://giphy.com/search/christopher-moltisanti",
-    "https://giphy.com/search/carmela-soprano",
-    "https://giphy.com/search/silvio-dante",
-    "https://giphy.com/search/uncle-junior",
-    "https://giphy.com/search/james-gandolfini",
-    "https://giphy.com/search/sopranos-gabagool",
-    "https://giphy.com/search/badabing",
-]
+# page -> searchable tags applied to GIFs found there
+PAGES = {
+    "https://giphy.com/thesopranos": ["official"],
+    "https://giphy.com/search/the-sopranos": [],
+    "https://giphy.com/search/sopranos": [],
+    "https://giphy.com/search/tony-soprano": ["tony"],
+    "https://giphy.com/search/paulie-walnuts": ["paulie", "walnuts"],
+    "https://giphy.com/search/christopher-moltisanti": ["christopher", "moltisanti"],
+    "https://giphy.com/search/carmela-soprano": ["carmela"],
+    "https://giphy.com/search/silvio-dante": ["silvio", "dante"],
+    "https://giphy.com/search/uncle-junior": ["uncle junior"],
+    "https://giphy.com/search/james-gandolfini": ["james gandolfini"],
+    "https://giphy.com/search/sopranos-gabagool": ["gabagool"],
+    "https://giphy.com/search/badabing": ["bada bing"],
+}
 KEYWORDS = re.compile(
     r"sopranos?|gandolfini|paulie|gabagool|bada\s?bing|moltisanti|carmela"
     r"|silvio|melfi|furio|tony\s?soprano|uncle\s?junior|bacala|hbo",
@@ -43,20 +44,22 @@ def fetch(url: str) -> str:
 
 
 def main() -> None:
-    ids: set[str] = set()
-    for page in PAGES:
+    id_tags: dict[str, set[str]] = {}
+    for page, tags in PAGES.items():
         try:
             html = fetch(page)
         except Exception as exc:
             print(f"skip {page}: {exc}")
             continue
-        ids |= set(re.findall(r"media/v1\.[^/]*/([A-Za-z0-9]{8,})/", html))
-        ids |= set(re.findall(r'giphy\.com/media/([A-Za-z0-9]{8,})(?:/|")', html))
-        print(f"{page}: {len(ids)} cumulative ids")
+        found = set(re.findall(r"media/v1\.[^/]*/([A-Za-z0-9]{8,})/", html))
+        found |= set(re.findall(r'giphy\.com/media/([A-Za-z0-9]{8,})(?:/|")', html))
+        for gid in found:
+            id_tags.setdefault(gid, set()).update(tags)
+        print(f"{page}: {len(id_tags)} cumulative ids")
         time.sleep(0.3)
 
     kept = []
-    for gid in sorted(ids):
+    for gid in sorted(id_tags):
         oembed = "https://giphy.com/services/oembed?url=" + urllib.parse.quote(
             f"https://giphy.com/gifs/{gid}", safe=""
         )
@@ -75,6 +78,7 @@ def main() -> None:
                     "url": data.get("url", ""),
                     "width": data.get("width"),
                     "height": data.get("height"),
+                    "tags": sorted(id_tags[gid]),
                 }
             )
         time.sleep(0.15)
