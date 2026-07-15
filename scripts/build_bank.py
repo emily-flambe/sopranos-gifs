@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild public/gifs.json by scraping Giphy search/channel pages.
+"""Rebuild public/gifs.json from the Giphy search API.
 
-No API key needed: GIF IDs come from the public HTML pages, and titles come
-from Giphy's keyless oEmbed endpoint. Results are filtered to Sopranos-related
-titles/authors because search pages include unrelated trending GIFs.
+Uses Giphy's publicly-known web-client API key (the one giphy.com itself ships
+to every browser) for build-time scraping only — the deployed site is static
+and makes no Giphy API calls.
+
+A GIF is kept only if its title/slug/username contains a Sopranos-specific
+token (see KEYWORDS). Generic terms like bare "silvio" or "hbo" are NOT
+sufficient — that's how Silvio Berlusconi got in once. IDs listed in
+scripts/excluded_ids.txt are dropped unconditionally (manual audit rejects).
 
 Usage: python3 scripts/build_bank.py
 """
@@ -14,78 +19,111 @@ import time
 import urllib.parse
 import urllib.request
 
+API_KEY = "Gc7131jiJuvI7IdN0HZ1D7nh0ow5BU6g"  # giphy.com's own web-client key
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
-# page -> searchable tags applied to GIFs found there
-PAGES = {
-    "https://giphy.com/thesopranos": ["official"],
-    "https://giphy.com/search/the-sopranos": [],
-    "https://giphy.com/search/sopranos": [],
-    "https://giphy.com/search/tony-soprano": ["tony"],
-    "https://giphy.com/search/paulie-walnuts": ["paulie", "walnuts"],
-    "https://giphy.com/search/christopher-moltisanti": ["christopher", "moltisanti"],
-    "https://giphy.com/search/carmela-soprano": ["carmela"],
-    "https://giphy.com/search/silvio-dante": ["silvio", "dante"],
-    "https://giphy.com/search/uncle-junior": ["uncle junior"],
-    "https://giphy.com/search/james-gandolfini": ["james gandolfini"],
-    "https://giphy.com/search/sopranos-gabagool": ["gabagool"],
-    "https://giphy.com/search/badabing": ["bada bing"],
-}
+QUERIES = [
+    "the sopranos",
+    "sopranos",
+    "tony soprano",
+    "paulie walnuts",
+    "christopher moltisanti",
+    "carmela soprano",
+    "silvio dante sopranos",
+    "junior soprano",
+    "james gandolfini",
+    "gabagool",
+    "bada bing",
+    "aj soprano",
+    "meadow soprano",
+    "bobby bacala",
+    "johnny sack sopranos",
+    "ralph cifaretto",
+    "richie aprile",
+    "artie bucco",
+    "phil leotardo",
+    "adriana la cerva",
+    "big pussy sopranos",
+    "vito spatafore",
+    "dr melfi",
+    "furio sopranos",
+    "sopranos ziti",
+    "sopranos madone",
+]
+MAX_PER_QUERY = 300
+PAGE = 50
 KEYWORDS = re.compile(
-    r"sopranos?|gandolfini|paulie|gabagool|bada\s?bing|moltisanti|carmela"
-    r"|silvio|melfi|furio|tony\s?soprano|uncle\s?junior|bacala|hbo",
+    r"sopranos?|gandolfini|moltisanti|gabagool|bada.?bing|cifaretto|leotardo"
+    r"|bacala|bucco|la.?cerva|spatafore|melfi|paulie.?walnuts|imperioli"
+    r"|sirico|van.?zandt|edie.?falco",
     re.I,
 )
-OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "gifs.json"
+ROOT = pathlib.Path(__file__).resolve().parent
+OUT = ROOT.parent / "public" / "gifs.json"
+EXCLUDED = ROOT / "excluded_ids.txt"
 
 
-def fetch(url: str) -> str:
+def fetch_json(url: str) -> dict:
     req = urllib.request.Request(url, headers=UA)
-    return urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+    return json.loads(urllib.request.urlopen(req, timeout=20).read())
 
 
 def main() -> None:
-    id_tags: dict[str, set[str]] = {}
-    for page, tags in PAGES.items():
-        try:
-            html = fetch(page)
-        except Exception as exc:
-            print(f"skip {page}: {exc}")
-            continue
-        found = set(re.findall(r"media/v1\.[^/]*/([A-Za-z0-9]{8,})/", html))
-        found |= set(re.findall(r'giphy\.com/media/([A-Za-z0-9]{8,})(?:/|")', html))
-        for gid in found:
-            id_tags.setdefault(gid, set()).update(tags)
-        print(f"{page}: {len(id_tags)} cumulative ids")
-        time.sleep(0.3)
+    excluded = set()
+    if EXCLUDED.exists():
+        excluded = {
+            line.split("#")[0].strip()
+            for line in EXCLUDED.read_text().splitlines()
+            if line.split("#")[0].strip()
+        }
 
-    kept = []
-    for gid in sorted(id_tags):
-        oembed = "https://giphy.com/services/oembed?url=" + urllib.parse.quote(
-            f"https://giphy.com/gifs/{gid}", safe=""
-        )
-        try:
-            data = json.loads(fetch(oembed))
-        except Exception:
-            continue
-        title = data.get("title", "").replace(" - Find & Share on GIPHY", "").strip()
-        author = data.get("author_name", "")
-        if KEYWORDS.search(title) or KEYWORDS.search(author):
-            kept.append(
-                {
-                    "id": gid,
-                    "title": title,
-                    "author": author,
-                    "url": data.get("url", ""),
-                    "width": data.get("width"),
-                    "height": data.get("height"),
-                    "tags": sorted(id_tags[gid]),
-                }
+    seen: dict[str, dict] = {}
+    for q in QUERIES:
+        offset, total = 0, None
+        while offset < MAX_PER_QUERY and (total is None or offset < total):
+            url = (
+                "https://api.giphy.com/v1/gifs/search?"
+                + urllib.parse.urlencode(
+                    {"api_key": API_KEY, "q": q, "limit": PAGE, "offset": offset}
+                )
             )
-        time.sleep(0.15)
+            try:
+                resp = fetch_json(url)
+            except Exception as exc:
+                print(f"skip {q}@{offset}: {exc}")
+                break
+            total = resp.get("pagination", {}).get("total_count", 0)
+            batch = resp.get("data", [])
+            if not batch:
+                break
+            for g in batch:
+                gid = g["id"]
+                if gid in seen or gid in excluded:
+                    continue
+                title = (g.get("title") or "").strip()
+                slug = g.get("slug") or ""
+                username = g.get("username") or ""
+                hay = f"{title} {slug} {username}"
+                if not KEYWORDS.search(hay):
+                    continue
+                # slug words (minus the trailing id) double as search tags
+                tags = [w for w in slug.split("-")[:-1] if w and not w.isdigit()]
+                original = g.get("images", {}).get("original", {})
+                seen[gid] = {
+                    "id": gid,
+                    "title": title or "The Sopranos GIF",
+                    "author": username,
+                    "url": original.get("url", f"https://media.giphy.com/media/{gid}/giphy.gif"),
+                    "width": int(original.get("width", 480)),
+                    "height": int(original.get("height", 360)),
+                    "tags": tags,
+                }
+            offset += PAGE
+            time.sleep(0.2)
+        print(f"{q}: bank now {len(seen)}")
 
-    kept.sort(key=lambda g: g["title"].lower())
-    OUT.write_text(json.dumps(kept, indent=1) + "\n")
-    print(f"wrote {len(kept)} gifs to {OUT}")
+    gifs = sorted(seen.values(), key=lambda g: g["title"].lower())
+    OUT.write_text(json.dumps(gifs, indent=1) + "\n")
+    print(f"wrote {len(gifs)} gifs to {OUT}")
 
 
 if __name__ == "__main__":
