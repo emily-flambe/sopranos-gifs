@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sopranos GIFs</title>
+<meta name="description" content="A searchable bank of Sopranos GIFs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🍝</text></svg>">
+<style>
+  :root {
+    --bg: #14100d;
+    --card: #201914;
+    --accent: #b3202c;
+    --gold: #c9a227;
+    --text: #efe6d8;
+    --muted: #9c8f7d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    letter-spacing: 0.06em;
+    font-weight: normal;
+  }
+  h1 .r {
+    color: var(--accent);
+    display: inline-block;
+    transform: rotate(90deg) translateX(-2px);
+  }
+  .tagline {
+    color: var(--muted);
+    font-style: italic;
+    margin: 0.5rem 0 0;
+  }
+  .search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: linear-gradient(var(--bg) 75%, transparent);
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+  }
+  #search {
+    width: min(560px, 92vw);
+    padding: 0.75rem 1.25rem;
+    font-size: 1.1rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid #3a2f24;
+    border-radius: 999px;
+    outline: none;
+  }
+  #search:focus { border-color: var(--gold); }
+  #count {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 0 1rem;
+  }
+  .grid {
+    columns: 4 260px;
+    column-gap: 12px;
+    padding: 0 12px 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .card {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #3a2f24;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .card:hover { transform: scale(1.02); border-color: var(--gold); }
+  .card img { width: 100%; height: auto; display: block; background: #000; }
+  .card figcaption {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .card figure { margin: 0; }
+  .empty {
+    column-span: all;
+    text-align: center;
+    color: var(--muted);
+    padding: 4rem 1rem;
+    font-style: italic;
+    font-size: 1.2rem;
+  }
+  dialog {
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    padding: 0;
+    max-width: min(92vw, 720px);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.8); }
+  dialog img { width: 100%; display: block; }
+  dialog .bar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.9rem;
+  }
+  dialog .bar span { font-size: 0.9rem; color: var(--muted); }
+  dialog button {
+    font-family: inherit;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  dialog button:hover { filter: brightness(1.15); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 1rem;
+  }
+  footer a { color: var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE SOP<span class="r">R</span>ANOS GIFS</h1>
+  <p class="tagline">&ldquo;It's a searchable bank of GIFs. What, no f&#8203;uckin' ziti?&rdquo;</p>
+</header>
+
+<div class="search-wrap">
+  <input id="search" type="search" placeholder="Search Tony, Paulie, Carmela&hellip;" autocomplete="off" autofocus>
+</div>
+<p id="count"></p>
+<div class="grid" id="grid"></div>
+
+<dialog id="modal">
+  <img id="modal-img" alt="">
+  <div class="bar">
+    <span id="modal-title"></span>
+    <button id="copy-btn">Copy GIF link</button>
+  </div>
+</dialog>
+
+<footer>GIFs served from <a href="https://giphy.com">GIPHY</a>.</footer>
+
+<script>
+let gifs = [];
+const grid = document.getElementById('grid');
+const count = document.getElementById('count');
+const search = document.getElementById('search');
+const modal = document.getElementById('modal');
+const modalImg = document.getElementById('modal-img');
+const modalTitle = document.getElementById('modal-title');
+const copyBtn = document.getElementById('copy-btn');
+let currentUrl = '';
+
+function makeCard(g) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const figure = document.createElement('figure');
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.width = g.width;
+  img.height = g.height;
+  img.src = g.url;
+  img.alt = g.title;
+  const cap = document.createElement('figcaption');
+  cap.textContent = g.title;
+  figure.append(img, cap);
+  card.append(figure);
+  card.addEventListener('click', () => {
+    currentUrl = g.url;
+    modalImg.src = g.url;
+    modalImg.alt = g.title;
+    modalTitle.textContent = g.title;
+    copyBtn.textContent = 'Copy GIF link';
+    modal.showModal();
+  });
+  return card;
+}
+
+function render(list) {
+  grid.replaceChildren();
+  count.textContent = list.length + ' of ' + gifs.length + ' GIFs';
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Nothing. Niente. Try another search.';
+    grid.append(empty);
+    return;
+  }
+  for (const g of list) grid.append(makeCard(g));
+}
+
+function doSearch() {
+  const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return render(gifs);
+  render(gifs.filter(g => {
+    const hay = (g.title + ' ' + g.author + ' ' + (g.tags || []).join(' ')).toLowerCase();
+    return terms.every(t => hay.includes(t));
+  }));
+}
+
+search.addEventListener('input', doSearch);
+copyBtn.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(currentUrl);
+  copyBtn.textContent = 'Copied!';
+});
+modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+fetch('/gifs.json')
+  .then(r => r.json())
+  .then(data => { gifs = data.sort(() => 0.5 - Math.random()); render(gifs); })
+  .catch(() => { count.textContent = 'Failed to load GIF bank.'; });
+</script>
+</body>
+</html>

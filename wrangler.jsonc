@@ -1,0 +1,13 @@
+{
+  "name": "sopranos-gifs",
+  "compatibility_date": "2026-07-15",
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "sopranos.emilycogsdill.com",
+      "custom_domain": true
+    }
+  ]
+}
