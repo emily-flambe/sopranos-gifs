@@ -1,0 +1,115 @@
+# Manual audit rejects (2026-07-15). Format: <giphy-id>  # reason
+# These matched the keyword filter but are not The Sopranos.
+ZQI9XivXZxZ7O     # Rocket Beans TV "bada binge"
+18OHfBUl4pEpsXY189    # 8it mothers day
+tDdgLb5xaUuwKsz6N1    # NFT art
+0X3aDEnhxvegYw5KxS    # SopranoBR cookware brand
+WeU7FAH0Y1vvArN9j2    # SopranoBR
+ASU03o547U9un2viMu    # SopranoBR
+uvDIqeAloSsoqfuQGc    # SopranoBR
+wc1RWyuWXvpbXRv5rl    # SopranoBR
+Zr1SjW6aJBuaDWZgQU    # SopranoBR
+CI9VmQ0UKvlxs3KGv2    # SopranoBR
+ZOn2cR9CJEZ1xz1pcj    # SopranoBR
+Xea1IsBBMs2QkUtuz8    # SopranoBR
+o1RGBxkFCnDmrcGOGX    # SopranoBR
+AFdL6t48pEdR2g7uz0    # SopranoBR
+gVX0JoXJiVjZNasxmV    # Buz Lazer hair removal ("Soprano" laser machine)
+Kl4fw19Q1Qju9cwyY9    # Buz Lazer
+QKAtrCJXhhkDiViJIq    # Buz Lazer
+caMJZVAKXT94Q5jFlC    # Buz Lazer
+iogy8ZzwyBwa6wTkjZ    # Buz Lazer
+hV21iyBQBxqk8Fywt5    # Buz Lazer
+VBLlS2tfhsckxvZpCT    # Buz Lazer
+qhs4lQIYI5K9s1JQyq    # Buz Lazer
+DF88WUbuFqIhMAUeZi    # Buz Lazer
+YoO69gaNKfjqRHB2VD    # Buz Lazer
+9wTHc7w4yYFLGXUzx4    # Buz Lazer
+UOcBB06rtfJgX4XbdY    # Alma Lasers ("Soprano" laser)
+sQq2VMJpFyGT648pot    # Alma Lasers
+9LoVqICi6JONFB0b7k    # Yive's clinic laser ad
+NN2z41XUqtclO7oR79    # Pittsburgh Pirates
+QuU6KZeeU6CRPJTdyo    # Pittsburgh Pirates
+yfsj3eSg8DcnlEsTsY    # RealBrokuza meme (China)
+HLDOuSqYjFfZNr1esK    # RealBrokuza meme (Sesame Street mashup)
+zul9jsVHUM2CnveR0Q    # RealBrokuza valentines
+qbOOWIcr6Rt8Ls4wqx    # RealBrokuza valentines
+xUOwG7vthcnjgTEohi    # Sarah Schmidt columbus ohio (unrelated)
+xAILsb2xvUzAdN7uTU    # Nines (UK rapper) music video
+zvpY1fhwC5KgQ6elFD    # Nines music video
+A4JQUhUGSvOeQqSNPN    # Nines music video
+19dokUR9ubZRIHuq74    # Nines music video
+FsyxnPd5rtH3Vs7vB7    # Nines music video
+sXAOL6OYoKnJd1RGsR    # Nines music video
+j9iwVfEA7z0NDuKudj    # Nines music video
+A7g0XzIpIcSbsbSsf1    # Nines music video
+2UICxXRvMMDsWlGwDH    # Nines music video
+BweyfyuB0NpCFrk7UZ    # Nines music video
+fxNkaluDD8V2fLneoe    # Family Guy
+3o72FfwhB37TPMcw00    # opera soprano (Florence Faltso)
+SPH6xVWeouuwg4fz89    # BuccoStudio (unrelated)
+NSUUgq6I5WhqfvYudN    # BuccoStudio (unrelated)
+2w4NVq6Awwd9j0Eu32    # Kwell rap label
+2tOUazo4q70KT6ED6r    # Kwell rap label
+ZvK3Grbk0B8DJm4UWT    # Kwell rap label
+pOPApVENaNpy8CGM6Z    # Kwell rap label
+Nk6ELhikFwAptWEGaq    # Civilian agency (random woman)
+l46Ce1wQBsv96xe7u     # Game of Thrones
+kBZAcCH7qCfoPcDrxU    # Gordon Ramsay / FOX
+5Vt45xCdYTrF9ZvEIv    # Jeopardy
+l4pT2EgzKCejsFFIs     # opera singer (Sonya Yoncheva)
+W1qy4tWeuVAsnSCDwV    # Animal Crackers Movie
+B7MABxWM4dmoz6TTaa    # Pat McAfee Show
+ewdauoi1AA55S     # movie "Enough Said" (Gandolfini but not Sopranos)
+8fVxQKhqv08F2     # movie "Enough Said"
+G2BkaeTul2zWZlHXal    # Chevrolet ad
+bUXFg8AO9Os3NpFJ8T    # Chevrolet ad
+cfRg1rOt6QBzhrQumR    # Chevrolet ad
+XoNmzFN80qc1DVfsRR    # Chevrolet ad
+WovPfj38ISxo5rzlSG    # Flexxed TV
+Pn1Q5JvD8sf1jOPk2G    # Alex Boya animation
+W0JghWEjFbexD3jFQE    # America's Got Talent (opera soprano)
+VyvFuahZr9Yv08BOpC    # Wigmore Hall (opera)
+qev9X1PkC271UyslLL    # Seth Rogen parody
+VCJB8TKteRkB87eL9t    # Soprano (French rapper)
+KpRj2fuyTY9jQ5hqjH    # saito90 (unrelated)
+lRvm9vsiQGNuBbF9B0    # OPERA America
+kE3oBckn6v0ff1LOSr    # OPERA America
+hWF2wNiIh3PAYrcsOJ    # OPERA America
+Xy7wviekO92EdwwxXA    # OPERA America
+LQo6uId6TEeEKywcvO    # OPERA America (Wagner)
+8aQFLz1gam9Ey4tBLP    # unverifiable "Sopranos GIF" (not show footage)
+ac8qjZpsavSeb8P1BH    # SpongeBob mashup
+dtBob0c58UgpXMMCpB    # SNL Weekend Update
+W2iLLvMsOZl9vwurAc    # duckwrth music video
+gelxhb8VHydZ7AFSSI    # "GABAZOOL" flame art
+eJFZQI3dJSalejmVf0    # duckwrth music video
+igPCEPPfr7xvt9nnPc    # duckwrth music video
+MdvgarzZsXgt677UVy    # duckwrth music video
+jtFdwIUAbDuW9kcejF    # duckwrth music video
+igUhBRXlsKLdk63gBO    # duckwrth music video
+S6eok6dhhuiszjCiYh    # duckwrth music video
+SVfR1nJI2ovpCC1Za8    # duckwrth music video
+WpOhAeIx5R3e9qEemV    # duckwrth music video
+SqAznZ2rpi1doUbY2j    # duckwrth music video
+Kd5RrOBN6aPN06uG6j    # duckwrth music video
+QxNDqWrSo7x3ZLOttR    # duckwrth music video
+mFSeSZO51BLsA9Wduz    # duckwrth music video
+Ph5VdU2t5114IyKnQu    # duckwrth music video
+ZFirCk5o9c1i50e0f4    # duckwrth music video
+TKKwwoIGsQOYPdarSf    # duckwrth music video
+SANvWhpqyrQvPbOhHM    # duckwrth music video
+emMcGGfh1bYcdMwr9H    # duckwrth music video
+Jq1ZsntZFI093xrtMX    # duckwrth music video
+RMlFWsnkusIc1lk92m    # duckwrth music video
+kbiaFo0jTEvqE3EV7F    # duckwrth music video
+XsM2WJkb4R9ILezAep    # CraftCrab cartoon caricature
+31Ts0ApLL6MHJi0YYS    # HISTORY UK (unrelated)
+3jtAPPrhrMBZfAye0q    # glitch art (unrecognizable)
+SwG6p2kVMh79TmrhkH    # anime "gabagool" meme, not show footage
+L8xydEzRZ2rLgReCs4    # Nina Kaloutsa voice lessons
+c2ik6ywPhaRsrSnFeO    # Nina Kaloutsa
+1t7cXLxClzbCEqFME9    # Nina Kaloutsa
+x0yxQpWV9gPMRHnw7u    # Nottingham Roller Derby
+hiwdpHWtR4KlkLVWzk    # Addams Family cartoon
+EyjRGVuUrJlWsg3Bae    # Addams Family cartoon
