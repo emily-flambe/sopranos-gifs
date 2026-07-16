@@ -121,9 +121,19 @@ def main() -> None:
             time.sleep(0.2)
         print(f"{q}: bank now {len(seen)}")
 
+    captions_path = ROOT / "captions.json"
+    captions = json.loads(captions_path.read_text()) if captions_path.exists() else {}
+    uncaptioned = 0
+    for g in seen.values():
+        g["caption"] = captions.get(g["id"], "")
+        uncaptioned += not g["caption"]
+    if uncaptioned:
+        print(f"WARNING: {uncaptioned} gifs lack captions — re-run the captioning pass")
+
     gifs = sorted(seen.values(), key=lambda g: g["title"].lower())
     OUT.write_text(json.dumps(gifs, indent=1) + "\n")
     print(f"wrote {len(gifs)} gifs to {OUT}")
+    print("If captions or the bank changed, rebuild embeddings: scripts/build_embeddings.py")
 
 
 if __name__ == "__main__":

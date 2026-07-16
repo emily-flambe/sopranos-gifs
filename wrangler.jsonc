@@ -1,9 +1,14 @@
 {
   "name": "sopranos-gifs",
   "account_id": "facf6619808dc039df729531bbb26d1d",
+  "main": "src/worker.js",
   "compatibility_date": "2026-07-15",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "ai": {
+    "binding": "AI"
   },
   "routes": [
     {

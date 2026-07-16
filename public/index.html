@@ -149,7 +149,7 @@
 </header>
 
 <div class="search-wrap">
-  <input id="search" type="search" placeholder="Search Tony, Paulie, Carmela&hellip;" autocomplete="off" autofocus>
+  <input id="search" type="search" placeholder="Search a vibe: disappointment, celebration, rage&hellip;" autocomplete="off" autofocus>
 </div>
 <p id="count"></p>
 <div class="grid" id="grid"></div>
@@ -213,16 +213,92 @@ function render(list) {
   for (const g of list) grid.append(makeCard(g));
 }
 
-function doSearch() {
-  const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return render(gifs);
-  render(gifs.filter(g => {
-    const hay = (g.title + ' ' + g.author + ' ' + (g.tags || []).join(' ')).toLowerCase();
-    return terms.every(t => hay.includes(t));
-  }));
+let emb = null;           // {ids, vectors} once embeddings.json loads
+let embIndex = new Map(); // gif id -> normalized vector
+const queryCache = new Map();
+let searchSeq = 0;
+
+function normalize(v) {
+  let n = 0;
+  for (const x of v) n += x * x;
+  n = Math.sqrt(n) || 1;
+  return v.map(x => x / n);
 }
 
-search.addEventListener('input', doSearch);
+function cosine(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
+}
+
+function keywordMatches(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return gifs.filter(g => {
+    const hay = (g.title + ' ' + g.author + ' ' + (g.caption || '') + ' ' + (g.tags || []).join(' ')).toLowerCase();
+    return terms.every(t => hay.includes(t));
+  });
+}
+
+async function queryVector(q) {
+  if (queryCache.has(q)) return queryCache.get(q);
+  const r = await fetch('/api/embed?q=' + encodeURIComponent(q));
+  if (!r.ok) throw new Error('embed failed');
+  const v = normalize((await r.json()).vectors[0]);
+  queryCache.set(q, v);
+  return v;
+}
+
+// bge-small cosines here run ~0.44-0.67, so use a floor plus a band below the best hit
+const SEM_FLOOR = 0.45;
+const SEM_BAND = 0.09;
+
+function semanticRank(qv, keywordSet) {
+  const sims = [];
+  let top = 0;
+  for (const g of gifs) {
+    const dv = embIndex.get(g.id);
+    if (!dv) continue;
+    const sim = cosine(qv, dv);
+    if (sim > top) top = sim;
+    sims.push({ g, sim, isKw: keywordSet.has(g.id) });
+  }
+  const cutoff = Math.max(SEM_FLOOR, top - SEM_BAND);
+  return sims
+    .filter(s => s.isKw || s.sim >= cutoff)
+    .sort((a, b) => (b.sim + (b.isKw ? 1 : 0)) - (a.sim + (a.isKw ? 1 : 0)))
+    .map(s => s.g);
+}
+
+async function doSearch() {
+  const q = search.value.trim();
+  const seq = ++searchSeq;
+  if (!q) return render(gifs);
+
+  const kw = keywordMatches(q);
+  render(kw); // instant keyword results while the embedding request runs
+
+  if (!emb) return;
+  try {
+    const qv = await queryVector(q);
+    if (seq !== searchSeq) return; // a newer keystroke superseded this query
+    render(semanticRank(qv, new Set(kw.map(g => g.id))));
+  } catch (e) { /* keyword results already shown */ }
+}
+
+let debounceTimer;
+search.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(doSearch, 200);
+});
+
+fetch('/embeddings.json')
+  .then(r => r.json())
+  .then(data => {
+    emb = data;
+    data.ids.forEach((id, i) => embIndex.set(id, normalize(data.vectors[i])));
+    if (search.value.trim()) doSearch();
+  })
+  .catch(() => { /* semantic search unavailable; keyword still works */ });
 copyBtn.addEventListener('click', async () => {
   await navigator.clipboard.writeText(currentUrl);
   copyBtn.textContent = 'Copied!';
