@@ -27,6 +27,15 @@ npx wrangler deploy                    # ship the embeddings
 `scripts/excluded_ids.txt` pins manually-audited rejects (brand "Soprano"
 products, opera singers, Silvio Berlusconi) so rebuilds can't reintroduce them.
 
+## Curation admin
+
+`/admin` (basic auth, any username, password `hunter2` — hardcoded on purpose,
+this is a toy) shows every GIF with a **Whack** button. Whacked IDs live in the
+`CURATION` KV namespace; the Worker filters `/gifs.json` through that set, so
+whacking takes effect immediately without a deploy. Restore from the
+"show whacked only" view. KV exclusions are runtime-only — to make one
+permanent across bank rebuilds, also add the ID to `scripts/excluded_ids.txt`.
+
 ## Deploy
 
 ```bash
