@@ -2,14 +2,22 @@
   "name": "sopranos-gifs",
   "account_id": "facf6619808dc039df729531bbb26d1d",
   "main": "src/worker.js",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"] }],
   "compatibility_date": "2026-07-15",
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": ["/gifs.json", "/api/*", "/admin"]
   },
   "ai": {
     "binding": "AI"
   },
+  "kv_namespaces": [
+    {
+      "binding": "CURATION",
+      "id": "c654457f00e545d5a2e841a9c9bae35f"
+    }
+  ],
   "routes": [
     {
       "pattern": "sopranos.emilycogsdill.com",

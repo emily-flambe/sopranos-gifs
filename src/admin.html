@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bada Bing Back Office</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #14100d; --card: #201914; --accent: #b3202c;
+    --gold: #c9a227; --text: #efe6d8; --muted: #9c8f7d; --ok: #4a7c43;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Georgia, serif; }
+  header { text-align: center; padding: 1.5rem 1rem 0.5rem; }
+  h1 { margin: 0; font-weight: normal; letter-spacing: 0.05em; }
+  .sub { color: var(--muted); font-style: italic; margin: 0.3rem 0 0; }
+  .bar {
+    display: flex; gap: 0.75rem; justify-content: center; align-items: center;
+    padding: 1rem; flex-wrap: wrap;
+  }
+  .bar a { color: var(--gold); }
+  #count { color: var(--muted); font-size: 0.9rem; }
+  button.toggle-view {
+    font-family: inherit; background: var(--card); color: var(--text);
+    border: 1px solid #3a2f24; border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer;
+  }
+  .grid {
+    columns: 4 240px; column-gap: 10px;
+    padding: 0 10px 3rem; max-width: 1400px; margin: 0 auto;
+  }
+  .card {
+    break-inside: avoid; margin-bottom: 10px; background: var(--card);
+    border-radius: 8px; overflow: hidden; border: 1px solid #3a2f24; position: relative;
+  }
+  .card.excluded { opacity: 0.45; border-color: var(--accent); }
+  .card img { width: 100%; height: auto; display: block; background: #000; }
+  .card .meta { padding: 0.4rem 0.6rem; font-size: 0.75rem; color: var(--muted); }
+  .card .actions { padding: 0 0.6rem 0.6rem; }
+  .card button {
+    font-family: inherit; width: 100%; border: none; border-radius: 6px;
+    padding: 0.45rem; cursor: pointer; font-size: 0.85rem; color: #fff;
+  }
+  .card button.whack { background: var(--accent); }
+  .card button.restore { background: var(--ok); }
+  .badge {
+    position: absolute; top: 6px; right: 6px; background: var(--accent);
+    color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>BADA BING BACK OFFICE</h1>
+  <p class="sub">Whack a GIF and it disappears from the site. No body, no crime.</p>
+</header>
+<div class="bar">
+  <span id="count">loading&hellip;</span>
+  <button class="toggle-view" id="toggle">Show whacked only</button>
+  <a href="/">&larr; back to the site</a>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+let bank = [];
+let whackedOnly = false;
+const grid = document.getElementById('grid');
+const count = document.getElementById('count');
+const toggle = document.getElementById('toggle');
+
+function render() {
+  grid.replaceChildren();
+  const list = whackedOnly ? bank.filter(g => g.excluded) : bank;
+  const excludedCount = bank.filter(g => g.excluded).length;
+  count.textContent = (bank.length - excludedCount) + ' live, ' + excludedCount + ' whacked';
+  for (const g of list) {
+    const card = document.createElement('div');
+    card.className = 'card' + (g.excluded ? ' excluded' : '');
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = 'https://media.giphy.com/media/' + g.id + '/200w.gif';
+    img.alt = g.title;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = g.title + (g.author ? ' — ' + g.author : '');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const btn = document.createElement('button');
+    btn.className = g.excluded ? 'restore' : 'whack';
+    btn.textContent = g.excluded ? 'Bring back' : 'Whack';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const r = await fetch(new URL('/api/admin/curate', location.origin), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: g.id, action: g.excluded ? 'restore' : 'exclude' }),
+      });
+      btn.disabled = false;
+      if (r.ok) { g.excluded = !g.excluded; render(); }
+      else btn.textContent = 'failed, retry';
+    });
+    if (g.excluded) {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = 'WHACKED';
+      card.append(badge);
+    }
+    actions.append(btn);
+    card.append(img, meta, actions);
+    grid.append(card);
+  }
+}
+
+toggle.addEventListener('click', () => {
+  whackedOnly = !whackedOnly;
+  toggle.textContent = whackedOnly ? 'Show everything' : 'Show whacked only';
+  render();
+});
+
+fetch(new URL('/api/admin/bank', location.origin))
+  .then(r => r.json())
+  .then(d => { bank = d.gifs; render(); })
+  .catch(() => { count.textContent = 'failed to load bank'; });
+</script>
+</body>
+</html>
