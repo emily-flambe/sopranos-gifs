@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/gifs.json", "/api/*", "/admin"]
+    "run_worker_first": ["/gifs.json", "/embeddings.json", "/api/*", "/admin", "/admin/*"]
   },
   "ai": {
     "binding": "AI"

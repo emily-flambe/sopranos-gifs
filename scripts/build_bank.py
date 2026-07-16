@@ -57,6 +57,8 @@ KEYWORDS = re.compile(
     r"|sirico|van.?zandt|edie.?falco",
     re.I,
 )
+# Matched against title + slug + username. The show only — no prequel-movie promo.
+BLOCKED = re.compile(r"many.?saints", re.I)
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parent / "public" / "gifs.json"
 EXCLUDED = ROOT / "excluded_ids.txt"
@@ -104,6 +106,8 @@ def main() -> None:
                 username = g.get("username") or ""
                 hay = f"{title} {slug} {username}"
                 if not KEYWORDS.search(hay):
+                    continue
+                if BLOCKED.search(hay):
                     continue
                 # slug words (minus the trailing id) double as search tags
                 tags = [w for w in slug.split("-")[:-1] if w and not w.isdigit()]

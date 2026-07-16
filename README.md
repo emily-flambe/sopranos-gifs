@@ -29,12 +29,19 @@ products, opera singers, Silvio Berlusconi) so rebuilds can't reintroduce them.
 
 ## Curation admin
 
-`/admin` (basic auth, any username, password `hunter2` — hardcoded on purpose,
-this is a toy) shows every GIF with a **Whack** button. Whacked IDs live in the
-`CURATION` KV namespace; the Worker filters `/gifs.json` through that set, so
-whacking takes effect immediately without a deploy. Restore from the
-"show whacked only" view. KV exclusions are runtime-only — to make one
-permanent across bank rebuilds, also add the ID to `scripts/excluded_ids.txt`.
+`/admin` (password-only login form, password `hunter2` — hardcoded on purpose,
+this is a toy; sets a year-long cookie):
+
+- **Remove** deletes a GIF from the live site permanently. No undo. Excluded
+  IDs accumulate in the `CURATION` KV namespace and the Worker filters
+  `/gifs.json` through them, so removals survive deploys and bank rebuilds.
+  (Re-adding the same GIF by URL is the only way back.)
+- **Add GIF** takes a Giphy URL or ID plus an optional search caption. The
+  Worker pulls metadata from Giphy, embeds caption+title with Workers AI at
+  add time, and stores both in KV; `/gifs.json` and `/embeddings.json` are
+  merged through KV, so added GIFs are searchable (including semantically)
+  immediately, no deploy needed.
+
 
 ## Deploy
 
