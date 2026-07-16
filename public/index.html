@@ -89,12 +89,6 @@
   }
   .card:hover { transform: scale(1.02); border-color: var(--gold); }
   .card img { width: 100%; height: auto; display: block; background: #000; }
-  .card figcaption {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-  .card figure { margin: 0; }
   .empty {
     column-span: all;
     text-align: center;
@@ -178,17 +172,13 @@ let currentUrl = '';
 function makeCard(g) {
   const card = document.createElement('div');
   card.className = 'card';
-  const figure = document.createElement('figure');
   const img = document.createElement('img');
   img.loading = 'lazy';
   img.width = g.width;
   img.height = g.height;
   img.src = g.url;
   img.alt = g.title;
-  const cap = document.createElement('figcaption');
-  cap.textContent = g.title;
-  figure.append(img, cap);
-  card.append(figure);
+  card.append(img);
   card.addEventListener('click', () => {
     currentUrl = g.url;
     modalImg.src = g.url;
